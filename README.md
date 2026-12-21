@@ -42,6 +42,28 @@ and the takeover at 1.
 A configuration written before stages existed is migrated the same way: its
 nearest lead becomes full screen, anything earlier becomes a notification.
 
+## Install
+
+Download `Hark-x.y.z.dmg` from [Releases](https://github.com/ameliabradley/hark/releases)
+and drag Hark to Applications.
+
+**It is not notarized**, so the first launch will be refused outright with
+"Apple could not verify 'Hark' is free of malware". That is Gatekeeper
+reacting to the download, not to anything the app does. Clear the quarantine
+flag once:
+
+```sh
+xattr -d com.apple.quarantine /Applications/Hark.app
+```
+
+Or open **System Settings → Privacy & Security**, scroll to the blocked-app
+notice, and click **Open Anyway**. Since macOS 15 there is no Control-click
+shortcut for this.
+
+Notarizing properly needs a paid Apple Developer account; until then the
+warning is unavoidable. Building from source avoids it entirely, since nothing
+is downloaded and nothing gets quarantined.
+
 ## Build and run
 
 Requires macOS 14+ and a Swift 6 toolchain.
@@ -52,6 +74,13 @@ Scripts/install.sh          # to /Applications
 ```
 
 That signs ad-hoc, which is what you want here — see **Signing** below.
+
+To produce a disk image for a release:
+
+```sh
+Scripts/bundle.sh release
+Scripts/dmg.sh              # writes dist/Hark-<version>.dmg
+```
 
 With Xcode present, `bundle.sh` compiles `AppIcon.icon` into `Assets.car` via
 `actool`; without it, the committed `Resources/AppIcon.icns` is used instead and

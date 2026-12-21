@@ -99,9 +99,14 @@ PLIST
 
 IDENTITY="${HARK_SIGN_IDENTITY:-}"
 if [[ -n "$IDENTITY" ]]; then
+  # A secure timestamp and the hardened runtime are both prerequisites for
+  # notarization, so a real identity always gets them. Only a Developer ID
+  # identity is worth using here — see the note below.
   echo "==> Signing as '$IDENTITY'"
-  codesign --force --sign "$IDENTITY" --timestamp=none --options runtime "$APP"
+  codesign --force --sign "$IDENTITY" --timestamp --options runtime "$APP"
 else
+  # Ad-hoc signatures cannot carry a timestamp; there is no identity to
+  # countersign them.
   echo "==> Signing (ad-hoc)"
   codesign --force --sign - --timestamp=none "$APP"
 fi
@@ -111,11 +116,14 @@ echo "Built $APP"
 
 if [[ -z "$IDENTITY" ]]; then
   echo
-  echo "Warning: ad-hoc signed. The signature changes on every rebuild, so macOS"
-  echo "treats each build as a new app — calendar permission is re-requested and"
-  echo "any registered login item is orphaned. Fix it once with:"
-  echo "    Scripts/make-signing-cert.sh"
-  echo "    HARK_SIGN_IDENTITY='Hark Dev' Scripts/bundle.sh release"
+  echo "Note: ad-hoc signed, which is the right default for local use."
+  echo "The signature changes on every rebuild, so macOS can treat each build as"
+  echo "a new app. In practice TCC has held the calendar grant across rebuilds."
+  echo
+  echo "Do NOT fix this with a self-signed identity: 'security add-trusted-cert'"
+  echo "writes to the user trust domain, tccd runs as root and never sees it, so"
+  echo "the app silently loses calendar access. Only a Developer ID identity is"
+  echo "worth setting HARK_SIGN_IDENTITY to. See README 'Signing'."
 fi
 
 echo
